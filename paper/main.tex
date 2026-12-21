@@ -1,0 +1,1259 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{dynkin-diagrams}
+
+% colors
+\usepackage{xcolor}
+\definecolor{darkred}{rgb}{0.45,0,0}
+\definecolor{darkblue}{rgb}{0.2, 0.2, 0.9}
+\definecolor{darkorange}{rgb}{0.8, 0.4, 0.1}
+\definecolor{darkgreen}{rgb}{0.2, 0.7, 0.2}
+\definecolor{brickred}{rgb}{0.9,0,0}
+\definecolor{pink}{rgb}{0.95, 0.6, 0.7}
+\definecolor{palepink}{rgb}{0.98, 0.85, 0.88}
+\definecolor{palepurple}{rgb}{0.92, 0.85, 0.95}
+%\usepackage{framed,color}
+
+\definecolor{shadecolor}{rgb}{1,0.8,0.3}
+\definecolor{myurlcolor}{rgb}{0.5,0,0}
+\definecolor{mycitecolor}{rgb}{0,0,0.9}
+\definecolor{myrefcolor}{rgb}{0,0,0.8}
+\definecolor{hyperrefcolor}{rgb}{0.5,0,0}
+
+% GAP code blocks
+\usepackage{listings}
+\lstset{
+  language=GAP,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{darkblue},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=tb,
+  rulecolor=\color{gray!60},
+  framesep=5pt,
+  xleftmargin=2em,
+  xrightmargin=2em,
+  aboveskip=\medskipamount,
+  belowskip=\medskipamount
+}
+
+
+% hyperlinks
+
+\usepackage[
+    colorlinks,
+    citecolor=blue,
+    urlcolor=darkred,
+    final,
+    hyperindex,
+    pagebackref,
+    % linktoc = page,
+    linkcolor = darkblue
+]{hyperref}
+\renewcommand*{\backref}[1]{(Referred to on page #1.)}
+
+% use \define for defined terms:
+\newcommand{\define}[1]{{\bf \boldmath{#1}}\index{#1}}
+
+% Theorems and equations are numbered within sections.
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\setlength{\emergencystretch}{1em}
+
+% notation
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Oct}{\mathbb{O}}
+\newcommand{\OP}{\mathbb{O}\mathbb{P}^2}
+\newcommand{\GF}{\mathrm{GF}}
+\newcommand{\AG}{\mathrm{AG}}
+\newcommand{\Herm}{\mathrm{Herm}}
+\newcommand{\Mat}{\mathrm{Mat}}
+\newcommand{\F}{\mathrm{F}_4}
+\newcommand{\Id}{I}                                 % 3 x 3 identity matrix
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\re}{Re}
+\newcommand{\ip}[1]{\langle #1 \rangle}             % \ip{p,q}: inner product; \ip{p,q,r}: trilinear form
+\newcommand{\conj}[1]{\overline{#1}}
+\newcommand{\sqrtm}{\sqrt{-3}}
+
+\title[From GF(27) to a tight 2-design in the Cayley plane]%
+      {From GF(27) to a tight 2-design\\ in the Cayley plane}
+\author{Benjamin Nasmith}
+\address{Stonewall, MB, Canada}
+\email{bnasmith@proton.me}
+% \date{}
+\subjclass[2020]{Primary 05B30; Secondary 17C40, 51E22}
+\keywords{Cayley plane, Albert algebra, octonions, projective designs, finite fields}
+
+\begin{document}
+
+\begin{abstract}
+The Cayley plane contains tight $2$-designs that are also maximal simplices: sets of $27$ points with all pairwise
+inner products equal to $4/13$. Cohn, Kumar and Minton proved this with computer
+assistance, but their proof does not give exact coordinates for any example. We construct an example
+by hand from the finite field $\GF(27)$. The elements of this field are the points of
+the affine space $\AG(3,3)$, whose $117$ lines are the sets of three distinct elements
+that add to zero. The arithmetic of the field colours these lines with the three cube
+roots of unity. From this colouring we construct a symmetric trilinear form on a vector
+space with basis vectors indexed by $\GF(27)$. The corresponding cubic form
+is the determinant of the Albert algebra. In this basis, the points of the Cayley plane
+are the solutions of one quadratic equation for each element of the field, and a highly
+symmetric solution gives a tight $2$-design. 
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Spheres and projective spaces (over $\R$, $\C$, $\mathbb{H}$, $\Oct$) form
+the rank $1$ compact symmetric spaces \cite{Hog92}, the compact
+and connected two-point homogeneous spaces \cite{Wan52}, and the manifolds of primitive
+idempotents of the simple Euclidean Jordan algebras \cite{FK94}. The Cayley plane $\OP$ is the exceptional member of
+this family and can be constructed as the primitive idempotents of the
+exceptional Euclidean Jordan algebra $\Herm(3,\Oct)$, also known as the Albert algebra.
+In what follows, a \define{design} is a finite set of points in one of these spaces. 
+
+A design has \define{strength} $t$ and is called a $t$-design when the
+average of any polynomial of degree at most $t$ over the whole space equals the average over the points of the design. 
+The number of points in a $t$-design has a lower bound that
+depends on $t$.
+A $t$-design that attains this lower bound is called \define{tight}. The \define{angle set} of a design
+is the set of inner products between its distinct points. Any given angle set gives an
+upper bound on the cardinality of any possible design with those angles. 
+A tight design attains this upper bound as well. That is, a tight $t$-design is as
+\textit{small} as possible for strength $t$ and as \textit{large} as possible for its angle set \cite{Hog82}. 
+Although $t$-designs are common, tight $t$-designs are rare.
+
+% Tight projective $t$-designs, especially for $t = 5$, are studied in \cite{Nas22, Nas23}.
+
+Apart from the trivial case $t = 1$, a tight $t$-design in the Cayley plane has $t = 2$ or
+$t = 5$ \cite{Hog84, Hog89}. A tight $5$-design exists \cite{Coh83} and is unique up to isometry \cite[Theorem~5.6]{Hoh26}.
+This design is well studied, with $819$ points and  inner products $0$, $\tfrac14$ and $\tfrac12$ \cite{Hog82, Coh83, Nas22, Nas23, Hoh26}.
+A tight $2$-design in $\OP$ has $27$ points and all of its
+pairwise inner products equal $4/13$ \cite{Hog84}. 
+Cohn, Kumar and Minton proved that such designs
+exist, with a computer-assisted argument that did not yield any examples with exact coordinates
+\cite[Theorem~5.9]{CKM16}. Unlike the tight $5$-design, these designs are not unique up to
+isometry. Near the one they find, there is a $56$-dimensional family of them.
+In this paper we construct an example from the finite
+field $\GF(27)$, following steps that can be verified by hand.
+
+Our construction of a tight $2$-design in $\OP$ proceeds by three steps:
+\begin{enumerate}
+\item \textbf{Colour the lines of a finite field.} (Section~\ref{sec:lines}) The $27$ elements of $\GF(27)$ are the
+  points of the affine space $\AG(3,3)$, which has $117$ lines. We use finite field arithmetic to assign each line one of three colours: $1$, $\omega$, $\omega^2$, where
+  $\omega = e^{2\pi i/3}$.
+\item \textbf{Construct the Albert algebra.} (Section~\ref{sec:form}) We define a complex vector space with basis vectors $\{e_x \mid x \in \GF(27)\}$.
+We then construct a symmetric trilinear form $\ip{p,q,r}$ on this basis by assigning each point of $\AG(3,3)$ the weight $1$, and
+  each line the weight $-\tfrac12$ times its colour.
+  We construct an algebra with identity $e_0$ from the trilinear form, with a real subspace $J$ of dimension $27$ closed under the product.
+  We then give an explicit linear map that carries $J$ to the hermitian $3 \times 3$ matrices over the
+  octonions, and the cubic form $\ip{p,p,p}$ to the determinant. So $J$ is the Albert algebra
+  $\Herm(3,\Oct)$ (Appendix~\ref{sec:explicit}).
+\item \textbf{Construct the points of a tight $2$-design.} (Section~\ref{sec:designs}) The points of $\OP$ are the
+  elements $p \in J$ of trace $1$ with $\ip{p,p,q} = 0$ for all $q$. This is one quadratic
+  equation for each element of $\GF(27)$. As a warm-up, the
+  solutions supported on a single line through $0$ give a $2$-design of $39$ points. A
+  solution spread evenly over all $13$ lines through $0$ gives a single point, and its
+  images under the $27$ additive characters of $\GF(27)$ form a tight $2$-design.
+\end{enumerate}
+
+In quantum information theory, a tight $2$-design in $\C\mathbb{P}^{d-1}$ is known as a
+SIC-POVM, or SIC for short. It consists of $d^2$ equiangular lines in $\C^d$
+\cite{RBSC04}. A tight $2$-design in $\OP$ is an octonionic analogue, as Cohn, Kumar and
+Minton point out \cite{CKM16}. SICs are usually constructed as the orbit of a single
+vector, called a fiducial vector, under a Weyl--Heisenberg group. Stacey, who has found
+several links between exceptional SICs and the octonions \cite{Sta17, Sta21}, asks whether
+$27$ equiangular lines in $\Oct^3$ can be obtained in a similar way, by applying a
+straightforward set of transformations to a well-chosen fiducial vector
+\cite[Section~6.6]{Sta21}. Our construction shows that they can. One point of $\OP$ plays
+the role of the fiducial vector, and the transformations are the $27$ additive characters
+of $\GF(27)$, which form the group $(\mathbb{Z}/3)^3$.
+
+The $39$ points of our warm-up example have a counterpart in quantum information theory as
+well. They form $13$ triples of mutually orthogonal points, and two points in different
+triples have inner product $\tfrac13$, so they are an octonionic analogue of mutually
+unbiased bases \cite{WF89}. Finite geometry links the two structures in both settings. In
+$\C^3$, the nine vectors of the Hesse SIC and the twelve vectors of four mutually unbiased
+bases correspond to the points and lines of the affine plane $\AG(2,3)$
+\cite[Section~3.2]{Sta21}. In $\OP$, our $27$ points correspond to the points of
+$\AG(3,3)$, and our $39$ points come in $13$ triples, one for each line of $\AG(3,3)$ through $0$.
+
+
+%======================================================================
+\section{Coloured lines in a finite field}
+\label{sec:lines}
+
+We begin with the finite field of $27$ elements, $\GF(27)$, and develop some properties that will prove useful in our construction of the Albert algebra and a tight $2$-design. 
+
+
+\subsection*{The field}
+Write $\GF(27) = \GF(3)[Z]$ with $Z^3 = Z - 1$. This is the convention of the computer algebra
+system GAP \cite{GAP}, where $Z$ is entered as \texttt{Z(27)}, so readers can follow the
+computations below in GAP if they wish. We can write each element in the form 
+$x = a + bZ + cZ^2$ with $a, b, c \in \GF(3)$. We write $a(x)$, $b(x)$, $c(x)$ for
+its coordinates. Three facts are used below.
+\begin{itemize}
+\item \emph{Squares.} The non-zero elements of a finite field form a    cyclic group under multiplication. Since there are $26$ non-zero elements, the map $x \mapsto x^{13}$ sends the squares to $1$ and the non-squares to $-1$.
+  Since $(-1)^{13} = -1$, the element $-1$ is a non-square, and each pair $\pm x$ with
+  $x \neq 0$ contains exactly one square. The element $Z$ generates the group, so the squares are
+  the even powers of $Z$.
+\item \emph{Cubing.} Since $\GF(27)$ has characteristic $3$, the map $x \mapsto x^3$ is a
+  field automorphism (the Frobenius automorphism) and its fixed field is $\GF(3)$. With $Z^3 = Z - 1$ this gives
+  $x^3 = (a - b + c) + (b + c)Z + cZ^2$. In particular $b(x^3) = b(x) + c(x)$.
+\item \emph{Orthogonality.} If $y \neq 0$, then $x \mapsto b(yx)$ is a nonzero linear map
+  from $\GF(27)$ to $\GF(3)$, so it takes each value $9$ times. Hence
+  \[
+    \sum_{x \in \GF(27)} \omega^{b(yx)} = 9(1 + \omega + \omega^2) = 0 .
+  \]
+  For $y = 0$ the sum is $27$.
+\end{itemize}
+
+\subsection*{The lines}
+As a vector space over $\GF(3)$, the field $\GF(27)$ has dimension $3$. Its elements are
+therefore the points of the affine space $\AG(3,3)$. The \define{line} through $x$ with
+\define{direction} $d \neq 0$ is the set $\{x, x + d, x - d\}$. Its three points add up to $3x = 0$.
+Conversely, any three distinct elements with $x + y + z = 0$ form a line: if $y = x + d$,
+then $z = -x - y = x - d$. So the lines of $\AG(3,3)$ are exactly the sets of three distinct
+elements that add up to $0$. There are $117$ lines, each containing $3$ points, and each point lies on $13$ lines. 
+Two distinct points $x, y$ lie on exactly one line, and its third point is $-x - y$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    % a point is written (a,b,c): a upwards, b to the right, c into the page
+    x={(0cm,1.9cm)}, y={(2.1cm,0cm)}, z={(0.35cm,0.95cm)},
+    cube/.style={gray!45, thin},
+    lineA/.style={very thick, darkblue},
+    lineB/.style={thick, darkblue!75},
+    lineC/.style={semithick, darkblue!50},
+    sq/.style={circle, draw=black, fill=black, inner sep=1.5pt},
+    nsq/.style={circle, draw=black, fill=white, inner sep=1.5pt},
+    lab/.style={font=\small}
+  ]
+  % --- the cube ---
+  \foreach \s in {-1, 0, 1} \foreach \t in {-1, 0, 1} {
+    \draw[cube] (-1,\s,\t) -- (1,\s,\t);
+    \draw[cube] (\s,-1,\t) -- (\s,1,\t);
+    \draw[cube] (\s,\t,-1) -- (\s,\t,1);
+  }
+  % --- the 13 lines through 0, listed by their square directions ---
+  \foreach \aa/\bb/\cc in {1/-1/-1, 1/-1/1, 1/1/-1, 1/1/1}
+    \draw[lineC] ({-1*\aa},{-1*\bb},{-1*\cc}) -- (\aa,\bb,\cc);
+  \foreach \aa/\bb/\cc in {-1/0/-1, -1/0/1, -1/-1/0, 0/-1/1, 0/1/1, 1/-1/0}
+    \draw[lineB] ({-1*\aa},{-1*\bb},{-1*\cc}) -- (\aa,\bb,\cc);
+  \foreach \aa/\bb/\cc in {0/0/1, 0/-1/0, 1/0/0}
+    \draw[lineA] ({-1*\aa},{-1*\bb},{-1*\cc}) -- (\aa,\bb,\cc);
+  % --- the points: squares are filled, non-squares are open ---
+  \foreach \aa/\bb/\cc in {0/0/1, 0/-1/0, 1/0/0, -1/0/-1, -1/0/1, -1/-1/0, 0/-1/1,
+      0/1/1, 1/-1/0, 1/-1/-1, 1/-1/1, 1/1/-1, 1/1/1} {
+    \node[sq]  at (\aa,\bb,\cc) {};
+    \node[nsq] at ({-1*\aa},{-1*\bb},{-1*\cc}) {};
+  }
+  \node[circle, draw=black, fill=gray!50, inner sep=1.9pt] at (0,0,0) {};
+  % --- axes ---
+  \begin{scope}[shift={(-1,-2.35,-1)}]
+    \draw[->, gray, thin] (0,0,0) -- (0,0.5,0) node[right, lab] {$b$};
+    \draw[->, gray, thin] (0,0,0) -- (0,0,0.6) node[right, lab, yshift=2pt] {$c$};
+    \draw[->, gray, thin] (0,0,0) -- (0.6,0,0) node[above, lab] {$a$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The $13$ lines through $0$ in $\AG(3,3)$, with the coordinates $a, b, c$ taken as
+  $-1, 0, 1$ and the origin at the centre. On each line,
+  one of the two nonzero points is a square (filled) and the other is a non-square (open).}
+\label{fig:origin}
+\end{figure}
+
+
+
+
+
+\subsection*{The colours}
+Of the two directions $\pm d$ of a line $L$, let $d$ be the one that is a square.
+Define the \define{colour} of $L$ by
+\[
+  \varphi(L) = \omega^{\,b(x/d)}, \qquad x \in L .
+\]
+This does not depend on the choice of $x \in L$: replacing $x$ by $x \pm d$ changes $x/d$ by
+$\pm 1$, and $b(x/d \pm 1) = b(x/d)$ because $b$ is linear and $b(1) = 0$.
+
+The rule is easy to picture for the nine lines with direction $1$, shown in
+Figure~\ref{fig:grid}. On such a line
+only the coordinate $a(x)$ varies, so for each $j, k \in \GF(3)$ there is one line
+\[
+  L_{j,k} = \{\, x \in \GF(27) : b(x) = j,\ c(x) = k \,\}, \qquad
+  \varphi(L_{j,k}) = \omega^{j} .
+\]
+The nine choices of $(j,k)$ form a $3 \times 3$ grid, coloured by its columns.
+Multiplication by the $13$ nonzero squares carries direction $1$ to
+each of the $13$ directions exactly once, and it preserves colours. So the lines in every
+other direction are coloured in the same way.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+    scale=1.0,
+    pt/.style={circle, fill=black, inner sep=1.2pt},
+    colA/.style={very thick, darkblue},
+    colB/.style={very thick, darkorange, dashed},
+    colC/.style={very thick, darkgreen, densely dotted},
+    ax/.style={->, gray, thin},
+    lab/.style={font=\small}
+  ]
+  % --- the 27 points and the nine lines of direction 1 ---
+  % b to the right, c into the page, a upwards
+  \foreach \bb/\sty in {0/colA, 1/colB, 2/colC} {
+    \foreach \cc in {2, 1, 0} {
+      \draw[\sty] ({1.5*\bb + 0.42*\cc}, {0.36*\cc}) -- ++(0, 2.4);
+      \foreach \aa in {0, 1, 2}
+        \node[pt] at ({1.5*\bb + 0.42*\cc}, {0.36*\cc + 1.2*\aa}) {};
+    }
+  }
+  \draw[ax] (-1.5, -0.3) -- ++(1.0, 0) node[right, lab] {$b$};
+  \draw[ax] (-1.5, -0.3) -- ++(0.49, 0.42) node[right, lab, yshift=2pt] {$c$};
+  \draw[ax] (-1.5, -0.3) -- ++(0, 1.0) node[above, lab] {$a$};
+  % --- the grid of colours ---
+  \begin{scope}[shift={(6.4, 0.35)}]
+    \foreach \bb/\col/\name/\hd in
+        {0/darkblue/1/{b = 0}, 1/darkorange/\omega/{b = 1}, 2/darkgreen/\omega^2/{b = -1}} {
+      \foreach \cc in {0, 1, 2} {
+        \draw[fill=\col!18] ({1.3*\bb}, {0.8*(2 - \cc)}) rectangle ++(1.3, 0.8);
+        \node at ({1.3*\bb + 0.65}, {0.8*(2 - \cc) + 0.4}) {$\name$};
+      }
+      \node[lab] at ({1.3*\bb + 0.65}, 2.68) {$\hd$};
+    }
+    \foreach \cc/\hd in {0/{c = 0}, 1/{c = 1}, 2/{c = -1}}
+      \node[lab, left] at (-0.05, {0.8*(2 - \cc) + 0.4}) {$\hd$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The nine lines of direction $1$ in $\AG(3,3)$, drawn as vertical lines
+  (left), and their colours (right). The colour of $L_{j,k}$ is $\omega^{j}$.}
+\label{fig:grid}
+\end{figure}
+
+Three properties follow directly from the definition of line colouring $\varphi$. Let $d$ be the square
+direction of $L$, and let $x \in L$.
+\begin{itemize}
+\item The $13$ lines through $0$ have colour $1$. For such a line we may take $x = 0$, and
+  $b(0) = 0$.
+\item If $s$ is a nonzero square, then $\varphi(sL) = \varphi(L)$. The line $sL$ contains $sx$
+  and has square direction $sd$, and $sx/(sd) = x/d$.
+\item The colour $\varphi(-L)$ is the complex conjugate of $\varphi(L)$. The line $-L$ contains
+  $-x$ and has the same square direction $d$, and $b(-x/d) = -b(x/d)$.
+\end{itemize}
+
+
+\subsection*{A formula for either direction}
+The definition of the colour $\varphi(L)$ asks us to choose which of the two directions
+$\pm d$ is square. The choice matters, because replacing $d$ by $-d$ changes the sign of
+$x/d$ and turns the colour $\varphi(L)$ into its complex conjugate. We can rewrite the formula so that $d$
+and $-d$ give the same colour. If $d$ is a square, then $d^{13} = 1$ and $d^{12} = 1/d$. If $d$
+is not a square, then $d^{13} = -1$ and $d^{12} = 1/(-d)$, where $-d$ is the square direction.
+So in both cases
+\begin{equation}
+  \varphi(L) = \omega^{\,b(x\,d^{12})}, \qquad x \in L,
+  \label{eq:colour}
+\end{equation}
+where $d$ is either direction of $L$.
+
+The exponent is linear in $x$. It is quadratic in $d$, because $d^{12} = d^3 \cdot d^9$ and
+the maps $d \mapsto d^3$ and $d \mapsto d^9$ are linear over $\GF(3)$. We use this in
+Section~\ref{sec:form-def} to find symmetries of the coloured lines.
+
+We can also write $\varphi$ using the trace $\operatorname{Tr}(x) = x + x^3 + x^9$, which is a
+linear map from $\GF(27)$ to $\GF(3)$, in place of the coordinate $b$. We have
+$\operatorname{Tr}(1) = \operatorname{Tr}(Z) = 0$ and $\operatorname{Tr}(Z^2) = -1$. Since
+$Z^3 = Z - 1$, this gives $b(x) = -\operatorname{Tr}(Zx)$, and \eqref{eq:colour} becomes
+\[
+  \varphi(L) = \omega^{-\operatorname{Tr}(Z x d^{12})} .
+\]
+
+\begin{remark}
+In GAP, the following function returns the colour of the line through $x$ with direction $d$.
+Here \texttt{E(3)} is $\omega$, and \texttt{IntFFE} turns an element of $\GF(3)$ into an integer.
+\begin{lstlisting}
+colour := function(x, d)
+  return E(3)^(-IntFFE(Trace(GF(27), Z(27)*x*d^12)));
+end;
+\end{lstlisting}
+\end{remark}
+
+%======================================================================
+\section{A symmetric trilinear form and the Albert algebra}
+\label{sec:form}
+
+We now use the points of $\GF(27)$ and the colouring $\varphi$ of its lines to define a symmetric
+trilinear form on a vector space of dimension $27$. With a choice of identity element, the
+form defines a product, and a real subspace of dimension $27$ is closed under that product. That subspace is
+the Albert algebra $\Herm(3,\Oct)$, whose primitive idempotents form the Cayley plane $\OP$.
+
+\subsection{A symmetric trilinear form}
+\label{sec:form-def}
+
+Let $V$ be a complex vector space with basis $e_x$, $x \in \GF(27)$. Define a
+symmetric trilinear form on $V$ by
+\[
+  \ip{e_x, e_y, e_z} =
+  \begin{cases}
+    1 & \text{if } x = y = z, \\
+    -\tfrac12\, \varphi(L) & \text{if } L = \{x, y, z\} \text{ is a line}, \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+So the form assigns the number $1$ to each of the $27$ points and the number
+$-\tfrac12\varphi(L)$ to each of the $117$ lines. It is $0$ on all other triples of basis
+vectors. 
+The form is symmetric, because its value depends only on the set $\{x, y, z\}$.
+For
+$p = \sum a_x e_x$ it gives the cubic form
+\begin{equation}
+  \ip{p, p, p} = \sum_{x} a_x^3 \;-\; 3 \sum_{L = \{x,y,z\}} \varphi(L)\, a_x a_y a_z .
+  \label{eq:cubic}
+\end{equation}
+Likewise, the symmetric trilinear form is determined by the cubic form.
+
+Three families of symmetries come from the field. In each case $v \in \GF(27)$, and
+$s$ is a nonzero square.
+\begin{itemize}
+\item \textbf{Characters.} Let $g_v(e_x) = \omega^{b(vx)} e_x$. This preserves the
+  form because $b(vx) + b(vy) + b(vz) = 0$ when $x + y + z = 0$.
+\item \textbf{Squares.} Let $\sigma_s(e_x) = e_{sx}$. Multiplication by $s$ permutes the
+  points of $\AG(3,3)$. It sends a line $L = \{x, y, z\}$ to the line
+  $sL = \{sx, sy, sz\}$, which has the same colour, because $\varphi(sL) = \varphi(L)$. So
+  $\sigma_s$ preserves the form.
+\item \textbf{Translations.} Let $\tau_v(e_x) = \lambda_x\, e_{x+v}$, where
+  $\lambda_x = \omega^{b(vx^{12})}$. Translation by $v$ can change the colour of a line, and
+  the scalars $\lambda_x$ compensate for this.
+\end{itemize}
+
+\begin{remark}
+\label{rem:translations}
+The translations show that no point of $\AG(3,3)$ plays a special role in this construction, and in
+particular that $0$ does not. We do not use them later, but we include the proof that $\tau_v$
+preserves the form. The form is linear in each entry, so
+\[
+  \ip{\tau_v(e_x), \tau_v(e_y), \tau_v(e_z)}
+    = \lambda_x \lambda_y \lambda_z\, \ip{e_{x+v}, e_{y+v}, e_{z+v}} .
+\]
+We must show that this equals $\ip{e_x, e_y, e_z}$. If $x = y = z$, then both are $1$, because
+$\lambda_x^3 = 1$. If $x, y, z$ are neither equal nor the points of a line, then both are $0$.
+
+There remains the case where $L = \{x, y, z\}$ is a line. Let $d$ be a direction of $L$, with
+$y = x + d$ and $z = x - d$. Then $L + v$ is a line with the same direction, and
+\eqref{eq:colour} gives
+\[
+  \varphi(L + v) = \omega^{b((x + v)d^{12})} = \omega^{b(vd^{12})}\, \varphi(L) .
+\]
+So translation by $v$ multiplies the colour by $\omega^{b(vd^{12})}$, and we must show that
+$\lambda_x \lambda_y \lambda_z$ cancels this factor. Since $x^{12} = x^3 \cdot x^9$ and cubing is
+an automorphism,
+\[
+  (x \pm d)^{12} = (x^3 \pm d^3)(x^9 \pm d^9)
+    = x^{12} \pm (x^3 d^9 + x^9 d^3) + d^{12} ,
+\]
+and so $x^{12} + y^{12} + z^{12} = 3x^{12} + 2d^{12} = -d^{12}$. Since $b$ is linear, the three
+scalars multiply to
+\[
+  \lambda_x \lambda_y \lambda_z
+    = \omega^{b(vx^{12}) + b(vy^{12}) + b(vz^{12})}
+    = \omega^{b(v(x^{12} + y^{12} + z^{12}))}
+    = \omega^{-b(vd^{12})} .
+\]
+The two factors cancel, and
+\[
+  \lambda_x \lambda_y \lambda_z\, \varphi(L + v)
+    = \omega^{-b(vd^{12})}\, \omega^{b(vd^{12})}\, \varphi(L) = \varphi(L) .
+\]
+Multiplying both sides by $-\tfrac12$ gives
+$\ip{\tau_v(e_x), \tau_v(e_y), \tau_v(e_z)} = \ip{e_x, e_y, e_z}$.
+\end{remark}
+
+
+
+\subsection{Choosing an identity}
+\label{sec:identity}
+
+The translations $\tau_v$ permute the $27$ basis vectors transitively, up to scalars, so no
+basis vector $e_x$ is special. We choose $e_0$ as the identity for the algebra that we will
+construct from the symmetric trilinear form, since $x = 0$ is the origin of $\AG(3,3)$. Since
+$\ip{e_0, e_0, e_0} = 1$, we can use the general construction described in
+\cite[II.4.2]{McC04} (see also \cite[(5.14)]{SV00}). This construction defines a trace
+$\tr(p)$, inner product $\ip{p,q}$ and a commutative product $p\circ q$ by
+\begin{equation}
+\begin{aligned}
+  \tr(p) &= 3\ip{p, e_0, e_0}, \\
+  \ip{p,q} &= \tr(p)\tr(q) - 6\ip{p, q, e_0}, \\
+  \ip{p \circ q, r} &= 3\ip{p,q,r} + \tfrac12\bigl(\tr(p)\,\ip{q,r} + \tr(q)\,\ip{p,r} \\
+     &\qquad\qquad\qquad\quad {} + \tr(r)\,\ip{p,q} - \tr(p)\tr(q)\tr(r)\bigr).
+\end{aligned}
+\label{eq:product}
+\end{equation}
+The bilinear form is nondegenerate, as Remark~\ref{rem:hyperbolic} shows, so the last line
+defines $p \circ q$.
+
+Written out in terms of the trilinear form alone, these are
+\begin{equation}
+\begin{aligned}
+  \tr(p) &= 3\ip{p, e_0, e_0}, \\
+  \ip{p,q} &= 9\ip{p, e_0, e_0}\ip{q, e_0, e_0} - 6\ip{p, q, e_0}, \\
+  \ip{p \circ q, r} &= 3\ip{p,q,r} + 27\ip{p, e_0, e_0}\ip{q, e_0, e_0}\ip{r, e_0, e_0} \\
+     &\qquad {} - 9\bigl(\ip{p, e_0, e_0}\ip{q, r, e_0} + \ip{q, e_0, e_0}\ip{p, r, e_0}
+       + \ip{r, e_0, e_0}\ip{p, q, e_0}\bigr).
+\end{aligned}
+\label{eq:productform}
+\end{equation}
+Only the form and $e_0$ appear on the right. So every linear map that preserves the form and
+fixes $e_0$ is an automorphism of the algebra. In particular, this holds for the maps $g_v$
+and $\sigma_s$. The last expression is also symmetric in $p, q, r$, so
+$\ip{p \circ q, r} = \ip{p, q \circ r}$.
+
+\begin{remark}
+\label{rem:hyperbolic}
+The lines through $0$ have colour $1$, so $\tr(p)$ returns $3$ times the coefficient of $e_0$ and $\ip{e_x, e_y} = 3$ if
+$x + y = 0$ and $0$ otherwise. 
+Thus $V$ is the orthogonal sum of the line through $e_0$ and the $13$ hyperbolic planes
+spanned by the pairs $e_x, e_{-x}$ with $x \neq 0$.
+\end{remark}
+
+\begin{remark}
+Evaluating the last line of \eqref{eq:product} on basis vectors gives
+the structure constants: $e_0$ is the identity, and for $x, y \neq 0$
+\begin{equation}
+  e_x \circ e_x = e_{-x}, \qquad
+  e_x \circ e_{-x} = e_0, \qquad
+  e_x \circ e_y = -\tfrac12\, \varphi(L)\, e_{x+y} \quad (x \neq \pm y),
+  \label{eq:constants}
+\end{equation}
+where $L$ is the line through $x$ and $y$. Putting
+$r = e_0$ in \eqref{eq:product} gives $\ip{p, q} = \tr(p \circ q)$.
+\end{remark}
+
+
+
+\subsection{The real form}
+\label{sec:real}
+
+The conjugate-linear map $e_x \mapsto e_{-x}$ fixes $e_0$ and carries the form to its
+complex conjugate, because $\varphi(-L)$ is the conjugate of $\varphi(L)$. On the real
+space of its fixed points,
+\[
+  J = \Bigl\{ \sum_x a_x e_x \;:\; a_{-x} = \conj{a_x} \Bigr\}, \qquad \dim_{\R} J = 27,
+\]
+the form is therefore real-valued, and $J$ is a real algebra with identity $e_0$. For
+$p = \sum a_x e_x$ and $q = \sum b_x e_x$ in $J$ we have
+\begin{equation}
+  \ip{p,q} = 3 \sum_{x} a_x\, \conj{b_x} ,
+  \label{eq:traceform}
+\end{equation}
+which is positive definite. The maps $g_v$ and $\sigma_s$ preserve $J$. Let $\Gamma$ be the group of automorphisms of $J$ that they generate.
+
+\subsection{The Albert algebra}
+\label{sec:albert}
+
+We now identify $J$ as the Albert algebra.
+
+\begin{theorem}
+\label{thm:albert}
+The algebra $J$ is isomorphic to the Albert algebra $\Herm(3,\Oct)$ of hermitian $3 \times 3$
+matrices over the octonions, with the symmetrised matrix product. The isomorphism carries $e_0$
+to the identity matrix, $\tr$ to the trace, and $\ip{p,p,p}$ to the determinant.
+\end{theorem}
+
+We prove this in Appendix~\ref{sec:explicit}, where we give the isomorphism explicitly in terms of
+complex $3 \times 3$ matrices. The idea is simple. The formulas \eqref{eq:product} also recover the
+trace and the product of $\Herm(3,\Oct)$ from its determinant and the identity matrix. So it is enough
+to find a linear map that carries $e_0$ to the identity matrix and the cubic form \eqref{eq:cubic} to
+the determinant. It follows that $J$ is the real Albert algebra, and that $V$ is its complexification,
+the split Albert algebra.
+
+%======================================================================
+\section{Points and 2-designs in the Cayley plane}
+\label{sec:designs}
+We now describe the points of $\OP$ by quadratic equations, and give a test for $2$-designs.
+We then solve the equations twice. The first solutions give a $2$-design of $39$ points, which
+form $13$ mutually unbiased bases. Cohn, Kumar and Minton constructed $39$ points with the same
+inner products in octonion coordinates \cite[Theorem~8.3]{CKM16}. The reader may verify that our set is not isometric to
+theirs (compare $\ip{p,q,r}$ on triples of distinct points for each design). Ours has one
+orthogonal triple of points for each line of $\AG(3,3)$ through $0$, and it is a single orbit of
+the symmetry group $\Gamma$. The second solution gives a tight $2$-design of $27$ points with all
+pairwise inner products equal to $4/13$. We find one point $p$ whose coefficients are spread
+evenly over all $13$ lines through $0$, and which is fixed by the automorphisms $\sigma_s$, where
+$s$ is a nonzero square of $\GF(27)$. The other $26$ points are the images $g_v(p)$ under the
+characters $g_v$ with $v \neq 0$. So this design is also a single orbit of $\Gamma$, and its
+points correspond to the points of $\AG(3,3)$.
+
+\subsection{Constructing Cayley plane points}
+\label{sec:points}
+
+The points of the Cayley plane $\OP$ are the idempotents of trace $1$ in
+$J \cong \Herm(3,\Oct)$, and the inner product of two points $p, q$ is $\ip{p, q}$. The
+trilinear form describes them directly. The following criterion is a special case of
+\cite[Theorem~5.5.1]{SV00}, where the condition is written $p \times p = 0$. We include a short proof in our notation.
+
+\begin{lemma}
+\label{lem:points}
+An element $p \in J$ with $\tr(p) = 1$ is a point of $\OP$ if and only if
+$\ip{p, p, q} = 0$ for all $q$.
+\end{lemma}
+
+\begin{proof}
+If $\tr(p) = 1$, then \eqref{eq:product} gives
+\[
+  \ip{p \circ p - p,\ q} = 3\ip{p,p,q} + \tfrac12\tr(q)\bigl(\ip{p,p} - 1\bigr) .
+\]
+If $\ip{p, p, q} = 0$ for all $q$, then $\ip{p, p} = 1 - 6\ip{p, p, e_0} = 1$, so the right
+side is $0$ and $p \circ p = p$. Conversely, if $p \circ p = p$, then
+$\ip{p, p} = \tr(p \circ p) = 1$, and so $\ip{p, p, q} = 0$.
+\end{proof}
+We now turn this criterion into equations for the coefficients of $p$. Let $p = \sum a_x e_x$ be
+an element of $J$ with trace $1$, that is, with $a_0 = \tfrac13$. We want to know which values of
+the $a_x$ make $p$ idempotent, and so a point of $\OP$. By Lemma~\ref{lem:points}, this happens
+when $\ip{p, p, q} = 0$ for all $q$. This condition is linear in $q$, so it is enough to check it
+for the basis vectors $q = e_y$. Expanding $\ip{p, p, e_y} = 0$ shows that $p$ is a point exactly
+when
+\begin{equation}
+  a_y^2 = \sum_{L = \{y, x, x'\}} \varphi(L)\, a_x a_{x'}
+  \qquad \text{for every } y \in \GF(27),
+  \label{eq:points}
+\end{equation}
+where the sum runs over the $13$ lines through $y$. There is one equation for each point
+$y$ of $\AG(3,3)$. The equations at $y$ and $-y$ are complex conjugates of each other.
+
+\subsection{Testing for 2-designs}
+\label{sec:test}
+
+We now describe a simple test for whether a design $X \subset \OP$ has strength $2$, that is,
+whether it is a $2$-design. The test uses only the inner products between the points of $X$. It
+is due to Hoggar \cite{Hog82}, and we follow the notation of \cite[Section~4.2]{Nas23}. Put
+\[
+  Q_0(\alpha) = 1, \qquad
+  Q_1(\alpha) = 13(3\alpha - 1), \qquad
+  Q_2(\alpha) = 9(91\alpha^2 - 65\alpha + 10) .
+\]
+These are the renormalised Jacobi polynomials of $\OP$ of degree at most $2$. The set $X$ is a
+$t$-design exactly when
+\begin{equation}
+  \sum_{p \in X} \sum_{q \in X} Q_k(\ip{p, q}) = 0 \qquad \text{for } k = 1, \dots, t .
+  \label{eq:test}
+\end{equation}
+Let $A$ be the angle set of $X$. The \define{annihilator polynomial} of $X$ is
+\[
+  \operatorname{ann}(\alpha) = |X| \prod_{\beta \in A} \frac{\alpha - \beta}{1 - \beta} ,
+\]
+so that $\operatorname{ann}(1) = |X|$ and $\operatorname{ann}(\beta) = 0$ for all $\beta \in A$.
+A $2$-design is tight when it has one angle and
+$\operatorname{ann}(\alpha) = Q_0(\alpha) + Q_1(\alpha) = 39\alpha - 12$. Such a design has
+$\operatorname{ann}(1) = 27$ points, and its angle is the root $\tfrac4{13}$.
+
+\begin{lemma}
+\label{lem:designs}
+Let $X$ be a finite set of points of $\OP$.
+\begin{enumerate}
+\item If $X$ consists of $39$ points in $13$ orthogonal triples, and points in different triples
+  have inner product $\tfrac13$, then $X$ is a $2$-design.
+\item If $X$ consists of $27$ points, and each pair has inner product $\tfrac4{13}$, then $X$
+  is a tight $2$-design.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Each point of $X$ has inner product $1$ with itself, $0$ with $2$ points, and $\tfrac13$ with the
+other $36$. We have
+\begin{align*}
+  Q_1(1) + 2\,Q_1(0) + 36\,Q_1\bigl(\tfrac13\bigr) &= 26 - 26 + 0 = 0, \\
+  Q_2(1) + 2\,Q_2(0) + 36\,Q_2\bigl(\tfrac13\bigr) &= 324 + 180 - 504 = 0 .
+\end{align*}
+Summing over the points of $X$ gives \eqref{eq:test} for $t = 2$.
+
+(2) Each point of $X$ has inner product $1$ with itself and $\tfrac4{13}$ with the other $26$. We have
+\begin{align*}
+  Q_1(1) + 26\,Q_1\bigl(\tfrac4{13}\bigr) &= 26 - 26 = 0, \\
+  Q_2(1) + 26\,Q_2\bigl(\tfrac4{13}\bigr) &= 324 - 324 = 0 ,
+\end{align*}
+so $X$ is a $2$-design as before. Its annihilator polynomial is
+$39\bigl(\alpha - \tfrac4{13}\bigr) = Q_0(\alpha) + Q_1(\alpha)$, so $X$ is tight.
+\end{proof}
+
+The sets in (1) are systems of mutually unbiased bases, and those in (2) are the octonionic analogue
+of a SIC. The annihilator polynomial of a set as in (1) is
+\[
+  \operatorname{ann}(\alpha) = \tfrac{117}{2}\,\alpha\bigl(\alpha - \tfrac13\bigr)
+    = Q_0(\alpha) + \tfrac47\, Q_1(\alpha) + \tfrac1{14}\, Q_2(\alpha) .
+\]
+Such a set has two angles, so it is not a tight $2$-design.
+
+\subsection{A warm-up: one line at a time}
+\label{sec:warmup}
+
+We look for the simplest solutions of the equations \eqref{eq:points}, those with very few nonzero
+coefficients. Let $d$ be a nonzero square, so that $\{0, d, -d\}$ is a line through $0$, and put
+\[
+  E_k(d) = \tfrac13\bigl(e_0 + \omega^k e_d + \omega^{-k} e_{-d}\bigr), \qquad k = 0, 1, 2 .
+\]
+
+\begin{lemma}
+\label{lem:warmup}
+Each $E_k(d)$ is a primitive idempotent of $J$, that is, a point of $\OP$.
+\end{lemma}
+
+\begin{proof}
+The nonzero coefficients of $E_k(d)$ are $a_0 = \tfrac13$, $a_d = \tfrac13\omega^k$ and
+$a_{-d} = \tfrac13\omega^{-k}$. Since $a_{-d} = \conj{a_d}$ and $a_0 = \tfrac13$, the element
+$E_k(d)$ lies in $J$ and has trace $1$. So we must check the equation \eqref{eq:points} for each
+$y \in \GF(27)$.
+
+A line $\{y, x, x'\}$ contributes to the right side only if $a_x$ and $a_{x'}$ are both nonzero,
+that is, if $x$ and $x'$ are two of the points $0, d, -d$. The only line through two of these points
+is $\{0, d, -d\}$. If $y$ is not on this line, then no line contributes, and both sides are $0$. If
+$y$ is on this line, then only this line contributes. Its colour is $1$, because it passes through
+$0$. So the equations for $y = 0, d, -d$ are
+\[
+  a_0^2 = a_d\, a_{-d}, \qquad a_d^2 = a_0\, a_{-d}, \qquad a_{-d}^2 = a_0\, a_d ,
+\]
+and they hold because $\omega^3 = 1$.
+\end{proof}
+
+\begin{lemma}
+\label{lem:frames}
+For each nonzero square $d$, the points $E_0(d), E_1(d), E_2(d)$ form a Jordan frame of $J$. That
+is, they are orthogonal primitive idempotents with sum $e_0$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:constants} we have $e_d \circ e_d = e_{-d}$, $e_{-d} \circ e_{-d} = e_d$ and
+$e_d \circ e_{-d} = e_0$. Multiplying out and collecting terms gives
+\[
+  E_k(d) \circ E_m(d) = \tfrac13\bigl(1 + \omega^{k-m} + \omega^{m-k}\bigr)\, E_m(d) ,
+\]
+which is $0$ for $k \neq m$. Since $1 + \omega + \omega^2 = 0$, the sum of the three points is $e_0$.
+\end{proof}
+
+There are $13$ nonzero squares $d$, one for each line through $0$. So we have $13$ Jordan frames,
+with $39$ points of $\OP$ in all. Two points in the same frame have inner product
+$\ip{E_k(d), E_m(d)} = \tr(E_k(d) \circ E_m(d)) = 0$. If $d \neq d'$, then $E_k(d)$ and $E_m(d')$
+have only the basis vector $e_0$ in common, so \eqref{eq:traceform} gives
+\[
+  \ip{E_k(d), E_m(d')} = 3 \cdot \tfrac13 \cdot \tfrac13 = \tfrac13 .
+\]
+So the $39$ points are a system of $13$ mutually unbiased bases in $\OP$, in the sense of
+\cite[Section~8.2]{CKM16}. By Lemma~\ref{lem:designs}, they form a $2$-design.
+
+\subsection{All thirteen lines at once}
+\label{sec:thirteen}
+
+To find a tight design we do the opposite, and spread the point evenly over the $13$ lines
+through $0$. We look for a point $p$ fixed by all the maps $\sigma_s$. It has one
+coefficient on the squares and the conjugate coefficient on the non-squares:
+\[
+  p = \tfrac13\, e_0 + \sum_{x \text{ nonzero square}} \bigl( z\, e_x + \bar z\, e_{-x} \bigr).
+\]
+
+\begin{proposition}
+\label{prop:point}
+Let $z$ be one of the three cube roots of $(5 - 3\sqrtm)/9126$. Then $p$ is a point of
+$\OP$, and $|z|^2 = 1/117$.
+\end{proposition}
+
+\begin{proof}
+We have $1 - 3\omega = (5 - 3\sqrtm)/2$ and $|1 - 3\omega|^2 = 13$. So
+$|z^3| = \sqrt{13}/4563$, which gives $|z|^2 = 1/117$. The trace of $p$ is $1$, so we check
+the equations \eqref{eq:points}. Since $p$ is fixed by the maps $\sigma_s$, and the equations
+at $y$ and $-y$ are conjugate, it is enough to take $y = 0$ and $y = -1$.
+
+\emph{The equation at $y = 0$.} The $13$ lines through $0$ have colour $1$, and each
+contributes $|z|^2$. The equation is $\tfrac19 = 13|z|^2$, which holds.
+
+\emph{The lines through $-1$.} For each nonzero square $s$ take the square direction
+$d = 1/s$. This gives the $13$ lines
+\[
+  L_s = \{-1,\ -1 + \tfrac1s,\ -1 - \tfrac1s\}, \qquad
+  \varphi(L_s) = \omega^{b(-s)} = \omega^{-b(s)} .
+\]
+The line $L_1 = \{-1, 0, 1\}$ has colour $1$ and contributes $z/3$.
+
+Cubing (the Frobenius automorphism) fixes $-1$ and carries $L_s$ to $L_{s^3}$. It permutes the other $12$ lines in four
+cycles of three, because an element with $s^3 = s$ lies in $\GF(3)$. It also preserves
+squares, so the product $a_x a_{x'}$ is the same for the three lines of a cycle. But it
+changes the colours, since $b(s^3) = b(s) + c(s)$. If $c(s) \neq 0$, then the three colours
+in the cycle are $1, \omega, \omega^2$, and the cycle contributes $0$.
+
+Only the squares $s \neq 1$ with $c(s) = 0$ remain. The candidates are $\pm Z$,
+$\pm(Z + 1)$ and $\pm(Z - 1)$. Here $Z^3 = Z - 1$ and $Z^9 = Z + 1$, and
+$Z^{13} = Z(Z - 1)(Z + 1) = Z^3 - Z = -1$. So $Z$, $Z - 1$ and $Z + 1$ are non-squares, and their
+negatives are squares. The squares $-Z$, $-(Z - 1)$ and $-(Z + 1)$ form a single cycle. They have
+$b(s) = -1$, so the three lines have colour $\omega$. For $s = -Z$
+the other two points of the line are $-(Z + 1)/Z$ and $-(Z - 1)/Z$, which are non-squares.
+So each of these three lines contributes $\omega\, \bar z^2$, and together they contribute
+$3\omega\, \bar z^2$.
+
+\emph{The equation at $y = -1$.} The coefficient of $p$ at $-1$ is $\bar z$, so the equation
+is
+\[
+  \bar z^{\,2} = \tfrac13\, z + 3\omega\, \bar z^{\,2}, \qquad \text{that is,} \qquad
+  \tfrac13\, z = (1 - 3\omega)\, \bar z^{\,2} .
+\]
+Multiplying by $3z^2$ turns this into
+$z^3 = 3(1 - 3\omega)|z|^4 = 3(1 - 3\omega)/117^2$, which is $(5 - 3\sqrtm)/9126$.
+\end{proof}
+
+\subsection{A tight 2-design}
+\label{sec:tight}
+
+\begin{theorem}
+\label{thm:main}
+Let $p$ be the point of Proposition~\ref{prop:point}. The $27$ points
+\[
+  P_v = g_v(p) = \tfrac13\, e_0 + \sum_{x \text{ nonzero square}}
+    \bigl( z\, \omega^{b(vx)}\, e_x + \bar z\, \omega^{-b(vx)}\, e_{-x} \bigr),
+  \qquad v \in \GF(27),
+\]
+have pairwise inner products $4/13$, and they form a tight $2$-design in $\OP$.
+\end{theorem}
+
+\begin{proof}
+Each $g_v$ is an automorphism of $J$, so each $P_v$ is a point. The coefficient of $P_v$ at
+$x$ is $\omega^{b(vx)} a_x$, where $a_x$ is the coefficient of $p$. All coefficients of $p$
+other than $a_0$ have $|a_x|^2 = 1/117$. So for $u \neq v$, \eqref{eq:traceform} gives
+\[
+  \ip{P_u, P_v} = 3 \sum_x |a_x|^2\, \omega^{b((u-v)x)}
+  = \tfrac13 + \tfrac{1}{39} \sum_{x \neq 0} \omega^{b((u-v)x)} .
+\]
+Since $u - v \neq 0$, orthogonality says that the sum of $\omega^{b((u-v)x)}$ over all
+$x \in \GF(27)$ is $0$. The term at $x = 0$ is $1$, so the sum over $x \neq 0$ is $-1$, and
+\[
+  \ip{P_u, P_v} = \tfrac13 - \tfrac1{39} = \tfrac{4}{13} .
+\]
+In particular the $27$ points are distinct. By Lemma~\ref{lem:designs}, they form a tight $2$-design.
+\end{proof}
+
+The design inherits the geometry of the field $\GF(27)$. The map $g_u$ sends $P_v$ to
+$P_{u+v}$. Since $\sigma_s$ fixes $p$, it sends $P_v$ to $P_{v/s}$. So the $27$ points are a copy of
+$\AG(3,3)$, on which $\Gamma$ acts as the group of maps $v \mapsto sv + u$, with $s$ a nonzero
+square. It has order $351$.
+
+%======================================================================
+\section{Conclusion}
+\label{sec:known}
+
+We have constructed a tight $2$-design in the Cayley plane with exact coordinates. The
+construction starts from the arithmetic of $\GF(27)$. Each of the $117$ lines of $\AG(3,3)$ has two opposite directions, and exactly one of them is a
+square in the field. Choosing that direction gives each line one of three colours, the cube roots
+of unity. The coloured lines define a symmetric trilinear form, and the form defines the Albert
+algebra. In this model the design is the orbit of a single point under the additive
+characters of $\GF(27)$, and its $27$ points are a copy of $\AG(3,3)$.
+
+Parts of this picture were known. Griess \cite{Gri90} constructed the Albert algebra on a basis
+indexed by an elementary abelian group of order $27$, with structure constants $1$ or $-\tfrac12$
+times cube roots of unity.
+The corresponding grading by $(\mathbb{Z}/3)^3$ is well studied, and it can be seen in a model built
+from three copies of $\Mat(3,\C)$ \cite[Sections~2.4 and~3.4]{DM09}. As far as we know, the
+colouring of the lines of $\GF(27)$, the resulting formula for the trilinear form, and this explicit
+tight $2$-design are new.
+
+%======================================================================
+\section*{Acknowledgement of the use of AI}
+
+This paper is my first serious attempt to use an AI model as a research tool. I tried to
+follow the spirit of \cite{MAI26}: to answer a question that had eluded me, in a way that
+leads to better understanding. 
+The paper was developed in extended conversations with Claude, an AI model made by
+Anthropic: Claude Sonnet 5.5 for the first numerical search, and Claude Opus 5.5 from then on.
+Claude contributed mathematics as well as
+writing, and the process deserves a transparent description.
+
+I asked Claude to find a tight $2$-design in $\OP$, something I sought to do (without success) during
+my doctoral work \cite{Nas23}. Claude proposed looking for one as an orbit of a subgroup
+$(\mathbb{Z}/3)^3$ of $\F$, found a first example by a numerical search, and identified exact
+coordinates for it. I checked this example in GAP, but it was messy. I asked Claude to use
+the $27$ points themselves as a basis of the Albert algebra, hoping for structure constants
+in a number field of lower degree over the rationals, and to search for simpler examples in
+these coordinates. Claude looked for a point fixed by an element of order $13$, and noticed
+that this symmetry is multiplication by the nonzero squares of $\GF(27)$. I then asked whether
+the Albert algebra has a basis indexed by $\GF(27)$ that would simplify the example. This,
+after many refinements, led to the construction in this paper.
+
+My task was to turn a correct but opaque example into one that can be explained. I asked for
+the construction to be expressed in the arithmetic of $\GF(27)$ and the geometry of
+$\AG(3,3)$, for the algebra to come from a symmetric trilinear form on the coloured lines, and
+for an explicit map to the octonionic matrices. I recognised that the $13$ Jordan frames give
+a $39$-point design, and placed it before the tight one. Claude wrote the first draft, produced the figures, and
+supplied various proofs for me to choose between. I revised the text section by section, questioning arguments,
+rewriting passages and rejecting several of Claude's proposals.
+
+Claude made some mistakes in the exploratory work, which were caught by further questions
+or computation. 
+The results presented here do not rest on its authority. 
+The proofs are written to be checked by hand. 
+Claude tested the main identities in exact arithmetic, and I
+ran some tests of my own in GAP. One statement, that our $39$ points are not isometric to those of
+\cite{CKM16}, rests on a computer calculation by Claude and is not proved here (which a reader could easily repeat). Claude also
+wrote a Lean proof, with the Mathlib library, that certifies the lemmas, propositions and
+theorems of this paper. It takes the hermitian idempotents of trace $1$ as the points of
+$\OP$, and it does not certify results quoted from the literature, such as the test
+\eqref{eq:test}.
+The choice of what to present is mine, and I take responsibility for the content of the paper,
+including any errors that remain.
+
+%======================================================================
+\appendix
+\section{An explicit isomorphism}
+\label{sec:explicit}
+
+We prove Theorem~\ref{thm:albert} by constructing an isomorphism from $J$ to $\Herm(3,\Oct)$ by hand,
+with complex $3 \times 3$ matrices.
+
+\subsection{Octonionic matrices as pairs of complex matrices}
+\label{sec:pairs}
+
+The real Albert algebra $\Herm(3,\Oct)$ consists of the hermitian $3 \times 3$
+matrices over the octonions $\Oct$, with the symmetrised matrix product. Its
+determinant is the cubic form
+\[
+  \det \begin{pmatrix}
+    \alpha_1 & o_3 & \conj{o_2} \\
+    \conj{o_3} & \alpha_2 & o_1 \\
+    o_2 & \conj{o_1} & \alpha_3
+  \end{pmatrix}
+  = \alpha_1\alpha_2\alpha_3 - \sum_i \alpha_i |o_i|^2
+    + 2\re\bigl((o_1 o_2) o_3\bigr) .
+\]
+Freudenthal showed that the trace, the trace form and the product of $\Herm(3,\Oct)$
+are recovered from the determinant and the identity matrix by the formulas
+\eqref{eq:product}, where $\ip{p, p, p} = \det(p)$ \cite[II.4.2.2 and II.4.4.1]{McC04}. So it
+is enough to match our form with this determinant.
+
+Write an octonion as a complex number and a complex vector,
+$(z, u) \in \C \oplus \C^3$, with
+\[
+  (z,u)(w,v) = \bigl(zw - u^* v,\ \bar z\, v + w\, u - \conj{u \times v}\,\bigr), \qquad
+  \conj{(z,u)} = (\bar z, -u), \qquad
+  u^* v = \sum_i \conj{u_i}\, v_i .
+\]
+Let $o_i = (z_i, u_i)$. We store the octonionic matrix as a pair of complex matrices: a
+hermitian matrix $A$, and an arbitrary matrix $B$ whose rows are the three vectors
+$u_i$.
+\[
+  A = \begin{pmatrix}
+    \alpha_1 & z_3 & \bar z_2 \\
+    \bar z_3 & \alpha_2 & z_1 \\
+    z_2 & \bar z_1 & \alpha_3
+  \end{pmatrix}, \qquad
+  B = \begin{pmatrix} u_1 \\ u_2 \\ u_3 \end{pmatrix}.
+\]
+So $\Herm(3,\Oct) = \Herm(3,\C) \oplus \Mat(3,\C)$, with dimension $9 + 18 = 27$. This
+decomposition is well known \cite[Section~4.2]{Dub16}.
+
+\begin{lemma}
+\label{lem:pairdet}
+In these terms the octonionic determinant is
+\[
+  \det(A, B) = \det A + \det B + \det B^* - \tr(A B B^*) .
+\]
+\end{lemma}
+
+\begin{proof}
+We have $|o_i|^2 = |z_i|^2 + |u_i|^2$, and the terms without any $u_i$ add up to
+$\det A$. Multiplying out $(o_1 o_2) o_3$ and taking real parts, the remaining terms are
+\[
+  -\sum_i \alpha_i |u_i|^2
+  \;-\; 2\re\bigl(z_3\, u_1^* u_2 + z_1\, u_2^* u_3 + z_2\, u_3^* u_1\bigr)
+  \;+\; 2\re\bigl((u_1 \times u_2)\cdot u_3\bigr) .
+\]
+The last term is $2\re(\det B) = \det B + \det B^*$. The others are $-\tr(ABB^*)$,
+because the entry of $BB^*$ in row $j$ and column $i$ is $u_i^* u_j$.
+\end{proof}
+
+\subsection{Twenty-seven unitary matrices}
+\label{sec:unitary}
+
+We need a formula for the colours that fits these matrices. For $x, y \in \GF(27)$ put
+\[
+  q(x) = -a^2 b + b^2 c + c^2 a, \qquad [x,y] = b(x)c(y) - c(x)b(y) ,
+\]
+where $x = a + bZ + cZ^2$. The function $q$ is odd, and $[x,y]$ is bilinear and alternating.
+
+\begin{lemma}
+\label{lem:phase}
+Let $L$ be a line with direction $d$, and let $x$ be a point of $L$. Then
+\[
+  \varphi(L) = \omega^{\,\sum_{y \in L} q(y) \,+\, a(d)\,[x,d]} .
+\]
+\end{lemma}
+
+\begin{proof}
+Let $d = \alpha + \beta Z + \gamma Z^2$. If we expand $q(x + td)$ in powers of
+$t \in \GF(3)$ and sum over $t$, only the coefficient of $t^2$ survives, with the factor
+$2 = -1$. This gives
+\[
+  \sum_{y \in L} q(y) = -a(\gamma^2 + \alpha\beta) + b(\alpha^2 + \beta\gamma) - c(\beta^2 - \alpha\gamma) .
+\]
+Multiplying $d^3$ and $d^9$ gives
+\[
+  d^{12} = (\alpha^2 - \beta^2 + \gamma^2 - \alpha\gamma + \beta\gamma)
+         - (\gamma^2 + \alpha\beta)\,Z
+         + (\beta^2 - \gamma^2 - \alpha\gamma)\,Z^2 .
+\]
+Multiplying by $x$ and taking the coordinate $b$ gives
+$b(x\,d^{12}) = \sum_{y \in L} q(y) + \alpha\,[x,d]$. Now use \eqref{eq:colour}.
+\end{proof}
+
+Write $\Id$ for the $3 \times 3$ identity matrix. Choose unitary $3 \times 3$ matrices $R$ and
+$T$ with $R^3 = T^3 = \Id$ and $TR = \omega RT$, for example a cyclic permutation matrix and a
+diagonal matrix of cube roots of unity. For $x = a + bZ + cZ^2$ put
+\[
+  W_x = \omega^{q(x) - bc}\, R^b T^c .
+\]
+A direct check gives
+\begin{equation}
+  W_x W_y = \omega^{q(x) + q(y) - q(x+y) + [x,y]}\, W_{x+y} .
+  \label{eq:weyl}
+\end{equation}
+The three points $x \in \GF(3)$ have $W_x = \Id$. Since $q$ is odd, \eqref{eq:weyl} gives
+$W_x W_{-x} = \Id$, so $W_{-x} = W_x^*$. If $(b, c) \neq (0, 0)$, then $W_x^3 = \Id$, and $W_x$ has
+trace $0$, because conjugation by $R$ or $T$ multiplies it by a cube root of unity other than $1$.
+So its eigenvalues are $1, \omega, \omega^2$. In particular every $W_x$ has determinant $1$.
+
+The coordinate $a$ divides $\AG(3,3)$ into the three parallel planes
+\[
+  P_k = \{\, x \in \GF(27) : a(x) = k \,\}, \qquad k = 0, 1, -1 .
+\]
+A line either lies in one of these planes or meets each of them once. Each plane contains exactly
+one point of $\GF(3)$, and distinct points of a plane have distinct coordinates $(b, c)$. So, by
+\eqref{eq:weyl}, $\tr(W_x^* W_y) = 0$ for distinct $x, y$ in the same plane.
+
+\begin{lemma}
+\label{lem:planes}
+For each $k$ and any complex numbers $m_x$,
+\[
+  \det\Bigl( \sum_{x \in P_k} m_x W_x \Bigr)
+  = \sum_{x \in P_k} m_x^3 \;-\; 3 \sum_{L = \{x,y,z\} \subset P_k} \varphi(L)\, m_x m_y m_z .
+\]
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:weyl}, conjugation by $W_v$ multiplies $W_x$ by $\omega^{2[v,x]}$, and it preserves
+the determinant. So a monomial $m_x m_y m_z$ can occur only if the $(b, c)$-coordinates of
+$x, y, z$ have sum $0$, which means that $x = y = z$ or $\{x, y, z\}$ is a line of $P_k$. The
+monomials $m_x^3$ have coefficient $\det W_x = 1$. Let $L = \{x, y, z\}$ be a line of $P_k$. Its
+directions have $a(d) = 0$, so Lemma~\ref{lem:phase} gives $\varphi(L) = \omega^{q(x) + q(y) + q(z)}$,
+and \eqref{eq:weyl} gives
+\[
+  W_x W_y W_z = \omega^{q(x) + q(y) + q(z) + [x,y]}\, \Id = \varphi(L)\, \omega^{[x,y]}\, \Id .
+\]
+There are two cases.
+\begin{itemize}
+\item \emph{The line contains the point $x \in \GF(3)$.} Then $W_x = \Id$, $[x, y] = 0$, and
+  $W_z = \varphi(L) W_y^{-1}$. If $\lambda$ runs over the eigenvalues $1, \omega, \omega^2$ of $W_y$,
+  the determinant of $m_x \Id + m_y W_y + m_z W_z$ is the product of the three numbers
+  $m_x + \lambda m_y + \varphi(L)\lambda^{-1} m_z$, which is
+  $m_x^3 + m_y^3 + m_z^3 - 3\varphi(L)\, m_x m_y m_z$.
+\item \emph{The line does not contain such a point.} Then $W_x, W_y, W_z$ and their products in
+  pairs have trace $0$. The determinant of a $3 \times 3$ matrix $M$ is $\tfrac13 \tr(M^3)$ plus
+  terms containing $\tr(M)$, so the coefficient is $\tfrac13$ times the sum of the traces of the
+  six products of $W_x, W_y, W_z$. With $k = [x, y] \neq 0$, three of these products are
+  $\varphi(L)\omega^k \Id$ and three are $\varphi(L)\omega^{-k} \Id$. So the coefficient is
+  $3(\omega + \omega^2)\varphi(L) = -3\varphi(L)$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{The isomorphism}
+\label{sec:iso}
+
+\begin{theorem}
+\label{thm:iso}
+Let $R$ and $T$ be unitary $3 \times 3$ matrices with $R^3 = T^3 = \Id$ and $TR = \omega RT$. For
+$x = a + bZ + cZ^2$ in $\GF(27)$ put
+\[
+  W_x = \omega^{q(x) - bc}\, R^b T^c, \qquad q(x) = -a^2 b + b^2 c + c^2 a ,
+\]
+and let $P_k$ be the plane $a(x) = k$. For $p = \sum a_x e_x \in J$ put
+\[
+  A = \sum_{x \in P_0} a_x W_x, \qquad B = \sum_{x \in P_1} a_x W_x .
+\]
+Then $p \mapsto (A, B)$ is an isomorphism of algebras from $J$ onto $\Herm(3,\Oct)$, and
+$\ip{p, p, p}$ is the octonionic determinant of $(A, B)$.
+\end{theorem}
+
+\begin{proof}
+Since $a_{-x}$ is the conjugate of $a_x$ and $W_{-x} = W_x^*$, the matrix $A$ is hermitian,
+and $B^*$ is the sum of $a_x W_x$ over the plane $P_{-1}$. The nine matrices $W_x$ with
+$x \in P_k$ are orthogonal for the inner product $\tr(M^* N)$, so they are linearly independent, and
+the map is bijective. It sends $e_0$ to $\Id$.
+
+Now compare the cubic form \eqref{eq:cubic} with Lemma~\ref{lem:pairdet}. By
+Lemma~\ref{lem:planes}, $\det A$, $\det B$ and $\det B^*$ contribute all the points, and all the
+lines that lie in one of the three planes. For the other lines, expand
+\[
+  -\tr(A B B^*) = - \sum a_x a_y a_z \tr(W_x W_y W_z),
+\]
+where $x, y, z$ run over $P_0$, $P_1$, $P_{-1}$ respectively. By \eqref{eq:weyl}, the trace is $0$
+unless $x + y + z$ has coordinates $b = c = 0$. In that case $x + y + z = 0$, and $L = \{x, y, z\}$
+is a line that meets all three planes. Take the direction $d = y - x$, so that $a(d) = 1$. Since
+$[x, y] = [x, d]$ and $W_{x+y} = W_{-z} = W_z^{-1}$, \eqref{eq:weyl} and Lemma~\ref{lem:phase} give
+\[
+  W_x W_y W_z = \omega^{q(x) + q(y) + q(z) + [x,d]}\, \Id = \varphi(L)\, \Id .
+\]
+So the coefficient of $a_x a_y a_z$ is $-3\varphi(L)$. Every such line occurs exactly once. Hence
+the two cubic forms are equal.
+
+Both algebras are defined by the same formulas \eqref{eq:product} from the cubic form and
+the identity. So the map is an isomorphism of algebras, and it preserves the trace. This also proves
+Theorem~\ref{thm:albert}.
+\end{proof}
+
+%======================================================================
+\begin{thebibliography}{RBSC04}
+
+\bibitem[Coh83]{Coh83}
+A.~M.~Cohen,
+Exceptional presentations of three generalized hexagons of order $2$,
+\emph{J.\ Combin.\ Theory Ser.\ A} \textbf{35} (1983), 79--88.
+\href{https://doi.org/10.1016/0097-3165(83)90028-6}{doi:10.1016/0097-3165(83)90028-6}.
+
+\bibitem[CKM16]{CKM16}
+H.~Cohn, A.~Kumar, G.~Minton,
+Optimal simplices and codes in projective spaces,
+\emph{Geom.\ Topol.}\ \textbf{20} (2016), 1289--1357.
+\href{https://doi.org/10.2140/gt.2016.20.1289}{doi:10.2140/gt.2016.20.1289}.
+\href{https://arxiv.org/abs/1308.3188}{arXiv:1308.3188}.
+
+\bibitem[DM09]{DM09}
+C.~Draper, C.~Mart\'in,
+Gradings on the Albert algebra and on $\mathfrak{f}_4$,
+\emph{Rev.\ Mat.\ Iberoam.}\ \textbf{25} (2009), 841--908.
+\href{https://doi.org/10.4171/RMI/585}{doi:10.4171/RMI/585}.
+
+\bibitem[Dub16]{Dub16}
+M.~Dubois-Violette,
+Exceptional quantum geometry and particle physics,
+\emph{Nuclear Phys.\ B} \textbf{912} (2016), 426--449.
+\href{https://doi.org/10.1016/j.nuclphysb.2016.04.018}{doi:10.1016/j.nuclphysb.2016.04.018}.
+\href{https://arxiv.org/abs/1604.01247}{arXiv:1604.01247}.
+
+\bibitem[FK94]{FK94}
+J.~Faraut, A.~Kor\'anyi,
+\emph{Analysis on Symmetric Cones},
+Oxford Mathematical Monographs, Clarendon Press, Oxford, 1994.
+\href{https://doi.org/10.1093/oso/9780198534778.001.0001}{doi:10.1093/oso/9780198534778.001.0001}.
+
+\bibitem[GAP]{GAP}
+The GAP~Group,
+\emph{GAP -- Groups, Algorithms, and Programming}, Version 4.12.1, 2022.
+\url{https://www.gap-system.org}.
+
+\bibitem[Gri90]{Gri90}
+R.~L.~Griess,
+A Moufang loop, the exceptional Jordan algebra, and a cubic form in $27$ variables,
+\emph{J.\ Algebra} \textbf{131} (1990), 281--293.
+\href{https://doi.org/10.1016/0021-8693(90)90176-O}{doi:10.1016/0021-8693(90)90176-O}.
+
+\bibitem[Hog82]{Hog82}
+S.~G.~Hoggar,
+$t$-designs in projective spaces,
+\emph{European J.\ Combin.}\ \textbf{3} (1982), 233--254.
+\href{https://doi.org/10.1016/S0195-6698(82)80035-8}{doi:10.1016/S0195-6698(82)80035-8}.
+
+\bibitem[Hog84]{Hog84}
+S.~G.~Hoggar,
+Tight $t$-designs and octonions,
+\emph{Mitt.\ Math.\ Sem.\ Giessen} \textbf{165} (1984), 1--16.
+
+\bibitem[Hog89]{Hog89}
+S.~G.~Hoggar,
+Tight $4$- and $5$-designs in projective spaces,
+\emph{Graphs Combin.}\ \textbf{5} (1989), 87--94.
+\href{https://doi.org/10.1007/BF01788661}{doi:10.1007/BF01788661}.
+
+\bibitem[Hog92]{Hog92}
+S.~G.~Hoggar,
+$t$-designs with general angle set,
+\emph{European J.\ Combin.}\ \textbf{13} (1992), 257--271.
+\href{https://doi.org/10.1016/S0195-6698(05)80032-0}{doi:10.1016/S0195-6698(05)80032-0}.
+
+\bibitem[H\"oh26]{Hoh26}
+G.~H\"ohn,
+The unique extremal threemodular lattice of rank $26$, the generalized hexagon
+$(2,8)$, and the tight Cayley-plane $5$-design,
+preprint, 2026.
+\href{https://arxiv.org/abs/2609.25086}{arXiv:2609.25086}.
+
+\bibitem[McC04]{McC04}
+K.~McCrimmon,
+\emph{A Taste of Jordan Algebras},
+Universitext, Springer, New York, 2004.
+\href{https://doi.org/10.1007/b97489}{doi:10.1007/b97489}.
+
+\bibitem[MAI26]{MAI26}
+\emph{A severe misalignment of AI in mathematics},
+declaration, 11 September 2026.
+\url{https://mathandai.org/}.
+\href{https://doi.org/10.5281/zenodo.22737750}{doi:10.5281/zenodo.22737750}.
+
+\bibitem[Nas22]{Nas22}
+B.~Nasmith,
+Octonions and the two strictly projective tight $5$-designs,
+\emph{Algebr.\ Comb.}\ \textbf{5} (2022), 401--411.
+\href{https://doi.org/10.5802/alco.215}{doi:10.5802/alco.215}.
+
+\bibitem[Nas23]{Nas23}
+B.~Nasmith,
+\emph{Tight Projective $5$-Designs and Exceptional Structures},
+Ph.D.\ thesis, Royal Military College of Canada, 2023.
+\href{https://hdl.handle.net/11264/1423}{hdl:11264/1423}.
+
+\bibitem[RBSC04]{RBSC04}
+J.~M.~Renes, R.~Blume-Kohout, A.~J.~Scott, C.~M.~Caves,
+Symmetric informationally complete quantum measurements,
+\emph{J.\ Math.\ Phys.}\ \textbf{45} (2004), 2171--2180.
+\href{https://doi.org/10.1063/1.1737053}{doi:10.1063/1.1737053}.
+
+\bibitem[SV00]{SV00}
+T.~A.~Springer, F.~D.~Veldkamp,
+\emph{Octonions, Jordan Algebras and Exceptional Groups},
+Springer Monographs in Mathematics, Springer, Berlin, 2000.
+\href{https://doi.org/10.1007/978-3-662-12622-6}{doi:10.1007/978-3-662-12622-6}.
+
+\bibitem[Sta17]{Sta17}
+B.~C.~Stacey,
+Sporadic SICs and the normed division algebras,
+\emph{Found.\ Phys.}\ \textbf{47} (2017), 1060--1064.
+\href{https://doi.org/10.1007/s10701-017-0087-2}{doi:10.1007/s10701-017-0087-2}.
+
+\bibitem[Sta21]{Sta21}
+B.~C.~Stacey,
+\emph{A First Course in the Sporadic SICs},
+SpringerBriefs in Mathematical Physics \textbf{41}, Springer, Cham, 2021.
+\href{https://doi.org/10.1007/978-3-030-76104-2}{doi:10.1007/978-3-030-76104-2}.
+
+\bibitem[Wan52]{Wan52}
+H.-C.~Wang,
+Two-point homogeneous spaces,
+\emph{Ann.\ of Math.}\ (2) \textbf{55} (1952), 177--191.
+\href{https://doi.org/10.2307/1969427}{doi:10.2307/1969427}.
+
+\bibitem[WF89]{WF89}
+W.~K.~Wootters, B.~D.~Fields,
+Optimal state-determination by mutually unbiased measurements,
+\emph{Ann.\ Physics} \textbf{191} (1989), 363--381.
+\href{https://doi.org/10.1016/0003-4916(89)90322-9}{doi:10.1016/0003-4916(89)90322-9}.
+
+\end{thebibliography}
+
+\end{document}
