@@ -2,7 +2,7 @@
 
 **Benjamin Nasmith**
 
-This repository contains the paper *From GF(27) to a tight 2-design in the Cayley plane* and a Lean 4
+This repository contains the paper *From GF(27) to a tight 2-design in the Cayley plane* ([arXiv 2612.3554](https://arxiv.org/abs/2612.35542v1)) and a Lean 4
 proof that certifies its results.
 
 ## Abstract
