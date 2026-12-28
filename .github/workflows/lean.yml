@@ -1,0 +1,26 @@
+# Builds the Lean project on GitHub. Runs only when something in lean/ (or this file) changes.
+name: Lean
+
+on:
+  push:
+    branches: [main]
+    paths: ["lean/**", ".github/workflows/lean.yml"]
+  pull_request:
+    paths: ["lean/**", ".github/workflows/lean.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      # Fetches the prebuilt Mathlib, then runs `lake build`.
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          # Mathlib is too large to save again on GitHub; it is downloaded each time.
+          use-github-cache: false
